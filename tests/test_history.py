@@ -197,3 +197,15 @@ def test_clear_drops_every_key() -> None:
 
     assert not history.can_undo("a")
     assert not history.can_redo("b")
+
+
+def test_revise_keeps_steps_that_become_equal() -> None:
+    history: EditHistory[str, tuple[str, ...]] = EditHistory()
+    history.record("a", ("cat",))
+    history.record("a", ("cat", "dog"))
+
+    history.revise(lambda labels: tuple(label for label in labels if label != "dog"))
+
+    assert history.undo("a", ("cat",)) == ("cat",)
+    assert history.undo("a", ("cat",)) == ("cat",)
+    assert not history.can_undo("a")

@@ -10,12 +10,14 @@ class EditHistory[K: Hashable, S]:
 
     Each key keeps its own steps: undoing on one key never changes another. Use one key per independently edited
     target, such as a file or a layer, or a single fixed key for one history of the whole document. States are
-    stored as given, so they should be immutable snapshots.
+    stored as given, without copying, so they must be immutable snapshots: changing a recorded state in place also
+    changes what ``undo`` returns. States are never compared with each other.
 
     Parameters
     ----------
     step_limit : int, default 200
-        Most earlier states kept per key; the oldest are forgotten beyond it.
+        Most earlier states kept per key; the oldest are forgotten beyond it. The number of keys is not limited, so
+        call ``forget`` on keys that are no longer needed.
 
     Raises
     ------
@@ -38,6 +40,9 @@ class EditHistory[K: Hashable, S]:
     def record(self, key: K, before: S) -> None:
         """
         Remember the state of a key as it was before an edit, and forget the edits undone there.
+
+        Every call adds one undo step, even when the state equals the last recorded one. Call it only for actual edits,
+        and once at the start of a continuous operation such as a drag.
 
         Parameters
         ----------
@@ -135,7 +140,11 @@ class EditHistory[K: Hashable, S]:
         """
         Apply a change made outside the recorded edits, such as a rename, to every remembered state.
 
-        Stepping back then never brings back a value that no longer exists. If ``change`` raises, no state is changed.
+        Stepping back then never brings back a value that no longer exists. The history does not hold the current
+        states, so apply the same change to them separately. If ``change`` raises, no state is changed.
+
+        The number of steps stays the same. When ``change`` removes the only difference between two states, undoing or
+        redoing between them has no visible effect.
 
         Parameters
         ----------
@@ -148,7 +157,7 @@ class EditHistory[K: Hashable, S]:
         """
         Apply a change made outside the recorded edits to every remembered state of one key.
 
-        If ``change`` raises, no state is changed.
+        Works like ``revise`` otherwise. If ``change`` raises, no state is changed.
 
         Parameters
         ----------
