@@ -1,8 +1,10 @@
-# EditHistory
+# PythonEditHistory
 
 ## Overview
 
-EditHistory (`edit_history`) is a dependency-free Python package that keeps undo and redo history for an editor. It stores immutable snapshots of state rather than commands, and keeps a separate history per key, so the caller decides the unit of undo: one key per file or layer, or a single fixed key for the whole document.
+PythonEditHistory (`edit_history`) is a dependency-free Python package that keeps undo and redo history for an editor. It stores immutable snapshots of state rather than commands, and keeps a separate history per key, so the caller decides the unit of undo: one key per file or layer, or a single fixed key for the whole document.
+
+[TSEditHistory](https://github.com/ry-yoshida-dev/TSEditHistory) is its TypeScript port, which follows the behavior of this package.
 
 - Recording an edit forgets the edits undone on that key.
 - Each key keeps at most `step_limit` earlier states (default 200).
